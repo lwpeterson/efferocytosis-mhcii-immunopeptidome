@@ -1,0 +1,8 @@
+.DS_Store
+.Rhistory
+.RData
+Rplots.pdf
+~$*
+config/local_paths.r
+.Rproj.user/
+*.fasta

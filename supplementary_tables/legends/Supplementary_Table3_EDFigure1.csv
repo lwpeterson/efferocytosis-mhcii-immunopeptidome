@@ -1,0 +1,30 @@
+section,item,description
+Title,Supplementary Table 3,"Supplementary Table 3. Term statistics and the proteins (units) and cores behind the enriched terms of Extended Data Figure 1. Two sheets per panel: <panel>_terms lists the term statistics (terms enriched in the panel's direction, sorted by q-value) and <panel>_units (ED1e: <panel>_cores) lists the ranked units or cores with a TRUE/FALSE column for every significant term."
+Sheets,Sheet names,Each panel has a <panel>_terms sheet (term statistics) followed by a <panel>_units sheet (ED1e: <panel>_cores). The panel names are given below.
+Sheets,ED1d,"apoA20 vs BMDC, GO generic slim molecular function (MF), control arm: terms enriched among the units that score higher in BMDC (lower, negative scores). Rank enrichment of the unit scores, Benjamini-Hochberg q <= 0.01 on the control side."
+Sheets,ED1e_CC and ED1e_MF,"apoA20 vs BMDC, GO generic slim CC and MF, with the cores ranked directly (core-antigen analysis) instead of the units. Rank enrichment, Benjamini-Hochberg q <= 0.01, treatment side."
+Sheets,ED1f_CC and ED1f_MF,"apoA20 vs BMDC, GO generic slim CC and MF, membership analysis: units detected only in the apoA20 arm (treat_only) against units detected in the BMDC arm (ctrl_only and shared), one-sided hypergeometric test per term, Benjamini-Hochberg q <= 0.01, treatment side."
+Sheets,ED1g,"apoA20 vs BMDC, Human Cell Map localization terms (human map converted to mouse by one-to-one orthologs; gene sets of at least 10 units). Rank enrichment of the unit scores, Benjamini-Hochberg q <= 0.01, treatment side."
+General,Unit,Protein-antigen unit: genes linked through shared peptide cores form one unit; most units are a single gene. A unit carries the union of its genes' term annotations and is counted once per term. ED1e ranks cores instead of units.
+Columns,unit_symbols,Gene symbols of the unit; several genes of one unit are separated by /.
+Columns,unit_entrez_ids,"Entrez IDs of the genes of the unit, in the same order."
+Columns,core_value,ED1e sheets: 9-residue MHC-II binding core (one row per core).
+Columns,gene_symbols,"ED1e sheets: gene symbols of the source proteins of the core (mouse and human symbols for cores assigned to both species), separated by ;."
+Columns,protein_ids_all,"ED1e sheets: UniProt accessions of the source proteins of the core, separated by ;."
+Columns,core_source_species,ED1e sheets: species of the core's source proteins (mouse; human; ambiguous = both).
+Columns,detection_group,ED1f sheets: treat_only = a core of the unit is detected in more than a third of the apoA20 runs by at least one engine and no core of the unit is detected in any BMDC run (foreground); shared = detected in both arms; ctrl_only = detected only in the BMDC arm (including weakly detected). Units detected weakly in the apoA20 arm only are not part of the analysis.
+Columns,score,"Rank score (ED1d, ED1e, ED1g). Core score: peptide intensities summed within core, run and engine, log2 transformed and median-centred per run and engine; a core missing from a run receives the engine's first-percentile value; the mean over the runs of each arm is taken; the score is treatment minus control and the median over engines is used. Unit score: median over the cores of the unit. Positive values: higher in the apoA20 arm. ED1f has no score."
+Columns,term columns,"One column per significant term, named GO ID | description (Human Cell Map: localization term). TRUE = the unit (core) is annotated to the term; FALSE = not."
+Term statistics,ID and Description,Term identifier and name (GO ID and GO term; Human Cell Map: localization term).
+Term statistics,Significant,significant = TRUE when the q-value (Benjamini-Hochberg) is <= 0.01; these are the terms with a column in Supplementary Tables 2-4. Terms that did not reach the cutoff are listed with significant = FALSE.
+Term statistics,n_units,"Single-experiment rank panels (ED1d, ED1e, ED1g): units ranked in the analysis (cores for ED1e)."
+Term statistics,n_member_units,Ranked units (cores for ED1e) annotated to the term.
+Term statistics,n_evidence and n_evidence_ctrl,Member units with a core detected in the treatment arm (n_evidence) and in the control arm (n_evidence_ctrl).
+Term statistics,auc,Area under the curve of the Mann-Whitney U test: probability that a unit annotated to the term has a higher score than a unit that is not (0.5 = no difference). ED1d: values below 0.5 are enriched in the control arm.
+Term statistics,signed_log2FE,log2(AUC / (1 - AUC)); the effect size shown on the x-axis of the figure panels. Negative values: enriched in the control arm.
+Term statistics,pvalue and qvalue,"One-sided Mann-Whitney U p-value (normal approximation, tie and continuity corrected) for the panel's side (treatment; ED1d: control) and its Benjamini-Hochberg q-value across the tested terms of that side. Terms with 5-500 ranked units were tested (Human Cell Map: at least 10)."
+Term statistics,treat_only_units and comparison_units,Units detected only in the apoA20 arm (treat_only_units) and units detected in the BMDC arm (comparison_units: ctrl_only and shared); the two groups that are compared.
+Term statistics,treat_only_in_term and comparison_in_term,Units of each group annotated to the term.
+Term statistics,odds_ratio,((treat_only_in_term + 0.5) / (treat_only_units - treat_only_in_term + 0.5)) / ((comparison_in_term + 0.5) / (comparison_units - comparison_in_term + 0.5)); values above 1 mean the term is more frequent among the treatment-only units.
+Term statistics,pvalue and qvalue,One-sided hypergeometric p-value (over-representation among the treatment-only units) and Benjamini-Hochberg q-value across the tested terms.
+General,Sort order,"Rank panels (ED1d, ED1e, ED1g): by score, highest first. ED1d uses the same order, so the units that drive the control-arm terms are at the bottom. ED1f has no score and is sorted by detection_group and number of significant terms."
