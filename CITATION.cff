@@ -1,0 +1,17 @@
+abstract: '&gt; Code, standardized data and results for the BM-APC MHC class II immunopeptidome
+  after efferocytosis (apoA20, apoJ, apoT, SILAC, SILAM): peptide and core standardization,
+  NetMHCIIpan core prediction, protein-antigen rank enrichment, GO / Human Cell Map
+  terms, and Supplementary Tables 1-4.'
+authors:
+- affiliation: Washington University School of Medicine
+  family-names: Lance W Peterson
+cff-version: 1.2.0
+date-released: '2026-12-01'
+doi: 10.5281/zenodo.24707717
+license:
+- mit
+message: If you use this software, please cite it using the metadata from this file.
+repository-code: https://github.com/lwpeterson/efferocytosis-mhcii-immunopeptidome/tree/v1.0.0-submission
+title: 'lwpeterson/efferocytosis-mhcii-immunopeptidome: efferocytosis-mhcii-immunopeptidome_v1.0.0-submission'
+type: software
+version: v1.0.0-submission
