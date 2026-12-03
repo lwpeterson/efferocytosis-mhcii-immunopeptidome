@@ -39,7 +39,7 @@ PANELS <- tibble::tribble(
   "Fig2e",    "rank",       "SILAC",        "exogenous_vs_BMDC",            "go_slim_mf",             "treatment",
   "Fig2h_CC", "rank",       "SILAM",        "exogenous_vs_endogenous",      "go_slim_cc",             "treatment",
   "Fig2h_MF", "rank",       "SILAM",        "exogenous_vs_endogenous",      "go_slim_mf",             "treatment",
-  "ED1d",     "rank",       "apoA20_apoJ",  A20,                            "go_slim_mf",             "control",
+  "ED1d",     "rank",       "apoA20_apoJ",  A20,                            "go_slim_cc",             "control",
   "ED1e_CC",  "rank_core",  "apoA20_apoJ",  A20,                            "go_slim_cc",             "treatment",
   "ED1e_MF",  "rank_core",  "apoA20_apoJ",  A20,                            "go_slim_mf",             "treatment",
   "ED1f_CC",  "membership", "apoA20_apoJ",  A20,                            "go_slim_cc",             "treatment",
