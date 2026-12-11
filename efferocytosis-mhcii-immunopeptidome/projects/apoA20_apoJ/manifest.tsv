@@ -1,0 +1,27 @@
+# === SECTION: inputs ===										
+file	engine	quant_column	experiment	condition	bioreplicate					
+../../0_search_results/apoA20_apoJ/fragpipe_LWP17_all_combined_modified_peptide.tsv	fragpipe	LWP17_BMDC_1 Intensity	LWP17	BMDC	1					
+../../0_search_results/apoA20_apoJ/fragpipe_LWP17_all_combined_modified_peptide.tsv	fragpipe	LWP17_BMDC_2 Intensity	LWP17	BMDC	2					
+../../0_search_results/apoA20_apoJ/fragpipe_LWP17_all_combined_modified_peptide.tsv	fragpipe	LWP17_BMDC_3 Intensity	LWP17	BMDC	3					
+../../0_search_results/apoA20_apoJ/fragpipe_LWP17_all_combined_modified_peptide.tsv	fragpipe	LWP17_apoA20_1 Intensity	LWP17	apoA20	1					
+../../0_search_results/apoA20_apoJ/fragpipe_LWP17_all_combined_modified_peptide.tsv	fragpipe	LWP17_apoA20_2 Intensity	LWP17	apoA20	2					
+../../0_search_results/apoA20_apoJ/fragpipe_LWP17_all_combined_modified_peptide.tsv	fragpipe	LWP17_apoA20_3 Intensity	LWP17	apoA20	3					
+../../0_search_results/apoA20_apoJ/fragpipe_LWP17_all_combined_modified_peptide.tsv	fragpipe	LWP17_apoJurkat_1 Intensity	LWP17	apoJ	1					
+../../0_search_results/apoA20_apoJ/fragpipe_LWP17_all_combined_modified_peptide.tsv	fragpipe	LWP17_apoJurkat_2 Intensity	LWP17	apoJ	2					
+../../0_search_results/apoA20_apoJ/fragpipe_LWP17_all_combined_modified_peptide.tsv	fragpipe	LWP17_apoJurkat_3 Intensity	LWP17	apoJ	3					
+../../0_search_results/apoA20_apoJ/peaks_LWP17_mouse_human_peptide.csv	peaks	Area 1D	LWP17	BMDC	1					
+../../0_search_results/apoA20_apoJ/peaks_LWP17_mouse_human_peptide.csv	peaks	Area 2D	LWP17	BMDC	2					
+../../0_search_results/apoA20_apoJ/peaks_LWP17_mouse_human_peptide.csv	peaks	Area 3D	LWP17	BMDC	3					
+../../0_search_results/apoA20_apoJ/peaks_LWP17_mouse_human_peptide.csv	peaks	Area 4A	LWP17	apoA20	1					
+../../0_search_results/apoA20_apoJ/peaks_LWP17_mouse_human_peptide.csv	peaks	Area 5A	LWP17	apoA20	2					
+../../0_search_results/apoA20_apoJ/peaks_LWP17_mouse_human_peptide.csv	peaks	Area 6A	LWP17	apoA20	3					
+../../0_search_results/apoA20_apoJ/peaks_LWP17_mouse_human_peptide.csv	peaks	Area 10J	LWP17	apoJ	1					
+../../0_search_results/apoA20_apoJ/peaks_LWP17_mouse_human_peptide.csv	peaks	Area 11J	LWP17	apoJ	2					
+../../0_search_results/apoA20_apoJ/peaks_LWP17_mouse_human_peptide.csv	peaks	Area 12J	LWP17	apoJ	3					
+										
+# === SECTION: contrasts ===										
+experiment	contrast_name	treatment	control	label_select	species_select	foreground_GO_map	universe_GO_map	map_source		
+LWP17	apoA20_vs_BMDC_all_mouse_all	apoA20	BMDC	all	mouse_all	mouse	mouse	"go_slim_cc, go_slim_mf, hcm_localization_mouse"		
+LWP17	apoJ_vs_BMDC_all_any_species	apoJ	BMDC	all	any_species	mouse	mouse	"go_slim_cc, go_slim_mf"		
+LWP17	apoJ_vs_BMDC_all_human_only	apoJ	BMDC	all	human_only	mouse	mouse	"go_slim_cc, go_slim_mf"		
+LWP17	apoJ_vs_BMDC_all_mouse_only	apoJ	BMDC	all	mouse_only	mouse	mouse	"go_slim_cc, go_slim_mf"

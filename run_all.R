@@ -45,7 +45,7 @@ set_projects <- function(p) assign("RUN_PROJECTS", paste(p, collapse = ","), env
 # ---- 1. packages and inputs --------------------------------------------------------------------------------------------------------------
 say("Package: ", PKG_ROOT, "\nResults: ", RESULTS_DIR)
 if (getRversion() < "4.5.0") warning("The analysis was run with R 4.6.0; you have ", getRversion(), ".", call. = FALSE)
-source(S("install_dependencies.r")); check_dependencies(install = INSTALL_MISSING_PACKAGES)
+source(S("install_dependencies.r")); check_dependencies(install = INSTALL_MISSING_PACKAGES); check_annotation_versions()
 if (!nzchar(Sys.which("cut"))) warning("The `cut` command is not on the PATH; step 0 (Sipros group FDR) needs it.", call. = FALSE)
 
 needed <- c(MOUSE_FASTA, HUMAN_FASTA,

@@ -18,6 +18,9 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libcurl4-openssl-dev libssl-dev libxml2-dev libfontconfig1-dev libharfbuzz-dev libfribidi-dev \
             libfreetype6-dev libpng-dev libtiff5-dev libjpeg-dev libglpk-dev
+      - name: Show the installed annotation versions (expected: Bioconductor 3.23)
+        run: |
+          Rscript -e 'source("scripts/install_dependencies.r"); check_dependencies(install = TRUE); check_annotation_versions()'
       - name: Run run_all.R
         run: Rscript run_all.R
       - name: Check that nothing differs from the submitted results

@@ -1,0 +1,11 @@
+.DS_Store
+.Rhistory
+.RData
+Rplots.pdf
+~$*
+.Rproj.user/
+*.fasta
+# written by run_all.R / installed locally
+/results/
+/reference/netmhciipan/
+/0_search_results/SILAM/sipros/percolator/
