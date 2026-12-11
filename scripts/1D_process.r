@@ -1,39 +1,38 @@
-# ---- package bootstrap: locate the package root and load config/paths.r --------------------
+# ---- package bootstrap: locate the package root and load scripts/settings.r --------------------
 if (!exists("PKG_ROOT")) {
-  .a <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
+  .a <- gsub("~+~", " ", sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)), fixed = TRUE)
   .d <- if (length(.a)) dirname(normalizePath(.a[1])) else getwd()
-  while (!file.exists(file.path(.d, "config", "paths.r"))) {
+  while (!file.exists(file.path(.d, "run_all.R"))) {
     .p <- dirname(.d); if (.p == .d) stop("run from inside the package directory"); .d <- .p }
   PKG_ROOT <- .d; rm(.a, .d)
 }
-source(file.path(PKG_ROOT, "config", "paths.r"))
+source(file.path(PKG_ROOT, "scripts", "settings.r"))
 # -------------------------------------------------------------------------------------------
 # 1D_process.r -- 1A_standardized_<engine>.csv -> 1D_core_contig_species_labelstate.csv, for every project.
 # Usage: Rscript scripts/1D_process.r
 # Steps per project
-#   1. NetMHCIIpan-4.3 (H-2-IAb, -BA) on every unique 9-50 mer; the parsed table is kept in results/netmhciipan/1B_netmhciipan_output.csv
-#      and reused when present (NetMHCIIpan itself is not part of the package; set NETMHCIIPAN_HOME in config/paths.r to rerun it).
+#   1. NetMHCIIpan-4.3 (H-2-IAb, -BA) on every unique 9-50 mer; the parsed table is kept in <RESULTS_DIR>/<project>/netmhciipan/1B_netmhciipan_output.csv.
+#      Unless RECOMPUTE_NETMHCIIPAN is TRUE, the table of the submission (DEPOSITED_DIR) is copied there first and only peptides it does not cover
+#      are predicted (NetMHCIIpan is not part of the package; install it with scripts/install_netmhciipan.r, location NETMHCIIPAN_HOME).
 #   2. Cores: a 9-mer core is kept when its best RankEL over all its peptides is <= 5; every peptide-core pair on a kept core stays.
 #   3. Species: each core's proteins come from the engines' own accessions when the peptide is an exact substring of that accession's sequence
 #      in the reference proteome, else from an exact search of the peptide against the whole proteome (multi-hits narrowed by sibling
 #      peptides of the same core). core_source_species = human, mouse, ambiguous (both) or neither.
 #   4. Label: core_label_arm pools the peptide label states of a core over its runs and engines per experiment and condition:
 #      M if any M or both H and L, else H if only H, L if only L, N if nothing labelable.
-# Input : projects/<project>/results/1A_standardized_*.csv, reference FASTA files in FASTA_DIR
-# Output: projects/<project>/results/1D_core_contig_species_labelstate.csv, netmhciipan/{1B_netmhciipan_output.csv,1D_core_selection.tsv}
+# Input : <RESULTS_DIR>/<project>/1A_standardized_*.csv, reference FASTA files (MOUSE_FASTA, HUMAN_FASTA in scripts/settings.r)
+# Output: <RESULTS_DIR>/<project>/1D_core_contig_species_labelstate.csv, netmhciipan/{1B_netmhciipan_output.csv,1D_core_selection.tsv}
 suppressPackageStartupMessages({ library(dplyr); library(readr); library(tidyr); library(purrr); library(stringr); library(tibble) })
 `%||%` <- function(x, y) if (is.null(x) || length(x) == 0) y else x
 
 ALLELE <- "H-2-IAb"; MIN_PEPTIDE_LENGTH <- 9L; MAX_PEPTIDE_LENGTH <- 50L; CHUNK_SIZE <- 100000L
 CORE_RANKEL_MAX <- 5; MIN_CORE_LENGTH <- 9L
-MOUSE_FASTA <- "uniprotkb_mouse_10090_2026_08_04_canonical_isoform.fasta"
-HUMAN_FASTA <- "uniprotkb_human_9606_2025_08_04_canonical_isoforms.fasta"
 PROJECTS <- list(apoT = FALSE, apoA20_apoJ = TRUE, SILAC = TRUE, SILAM = FALSE)   # name = human proteome needed
 
 # ---- NetMHCIIpan ------------------------------------------------------------------------------------------------------------------------
 run_netmhciipan <- function(peptides, work) {
   exe <- file.path(NETMHCIIPAN_HOME, "bin", "NetMHCIIpan-4.3")
-  if (is.na(NETMHCIIPAN_HOME) || !file.exists(exe)) stop("1B table missing and NetMHCIIpan not found (NETMHCIIPAN_HOME)")
+  if (is.na(NETMHCIIPAN_HOME) || !file.exists(exe)) stop("NetMHCIIpan-4.3 not found at ", NETMHCIIPAN_HOME, " (expected bin/NetMHCIIpan-4.3). Install it with scripts/install_netmhciipan.r (see README), or set RECOMPUTE_NETMHCIIPAN to FALSE to reuse the predictions of the submission.")
   Sys.setenv(NETMHCIIpan = NETMHCIIPAN_HOME)
   dir.create(work, showWarnings = FALSE, recursive = TRUE)
   chunk <- ceiling(seq_along(peptides) / CHUNK_SIZE)
@@ -147,16 +146,20 @@ arm_label <- function(states) {
                  n_pep_H = nH, n_pep_M = nM, n_pep_L = nL, n_pep_N = nN)
 }
 
-mouse_fa <- parse_fasta(file.path(FASTA_DIR, MOUSE_FASTA), "mouse")
+mouse_fa <- parse_fasta(MOUSE_FASTA, "mouse")
 human_fa <- NULL
-for (project in names(PROJECTS)) {
+for (project in run_projects(names(PROJECTS))) {
   message("\n== ", project)
-  res <- file.path(PKG_ROOT, "projects", project, "results"); dir.create(file.path(res, "netmhciipan"), showWarnings = FALSE)
+  res <- file.path(RESULTS_DIR, project); dir.create(file.path(res, "netmhciipan"), showWarnings = FALSE, recursive = TRUE)
   files <- sort(list.files(res, pattern = "^1A_standardized_.*\\.csv$", full.names = TRUE))
   engine_tbl <- dplyr::bind_rows(lapply(files, readr::read_csv, show_col_types = FALSE)) |> dplyr::filter(!is.na(peptide_strip), peptide_strip != "")
 
   # 1. NetMHCIIpan: the saved table is reused; peptides it does not cover are predicted now
   f1b <- file.path(res, "netmhciipan", "1B_netmhciipan_output.csv")
+  if (RECOMPUTE_NETMHCIIPAN) unlink(f1b) else if (!file.exists(f1b)) {
+    dep <- file.path(DEPOSITED_DIR, project, "netmhciipan", "1B_netmhciipan_output.csv")
+    if (file.exists(dep)) file.copy(dep, f1b)
+  }
   peps <- engine_tbl |> dplyr::mutate(len = nchar(peptide_strip)) |> dplyr::filter(len >= MIN_PEPTIDE_LENGTH, len <= MAX_PEPTIDE_LENGTH) |>
     dplyr::distinct(peptide_strip, len) |> dplyr::arrange(len, peptide_strip)
   parsed <- if (file.exists(f1b)) readr::read_csv(f1b, show_col_types = FALSE, col_types = readr::cols(.default = "c", RankEL = "d")) else NULL
@@ -181,7 +184,7 @@ for (project in names(PROJECTS)) {
     stop(project, ": duplicate (engine, peptide_mod, label_state, core, run) rows after the core join")
 
   # 3. species and proteins
-  if (PROJECTS[[project]] && is.null(human_fa)) human_fa <- parse_fasta(file.path(FASTA_DIR, HUMAN_FASTA), "human")
+  if (PROJECTS[[project]] && is.null(human_fa)) human_fa <- parse_fasta(HUMAN_FASTA, "human")
   contig_map <- resolve_proteins(dplyr::distinct(pep, core_value, peptide_strip, engine, protein_ids_engine),
                                  if (PROJECTS[[project]]) human_fa else empty_fasta, mouse_fa)
 

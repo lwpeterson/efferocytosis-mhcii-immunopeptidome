@@ -1,5 +1,5 @@
 # figure_dotplots.R -- dot plots (Figures 1 and 2) and volcano plots (Supplementary Figure 1, apoA20) from the results in this package.
-# Usage: Rscript plotting/figure_dotplots.R        (writes one folder per panel set to plotting/output/)
+# Usage: Rscript plotting/figure_dotplots.R        (reads <RESULTS_DIR>/<project>/..., writes one folder per panel set to <RESULTS_DIR>/figures/)
 # Only treatment-enriched terms with treatment-side adjusted q <= Q_MAX are drawn. x = log2[AUC/(1-AUC)] (meta analyses: of the median AUC),
 # dot area = protein-antigen units of the term with evidence in the treatment arm; the number (treatment / control) = units of the term with evidence in the treatment / control arm (meta panels: union over experiments), fill = -log10 adjusted q
 # (white = 0, capped at 10). Meta-analysis panels use the Stouffer q, single-experiment panels the Benjamini-Hochberg q.
@@ -27,9 +27,10 @@ save_panel <- function(p, nm, ph, ratio = 2 / 3) {
   ggsave(paste0(nm, ".pdf"), g, width = W, height = H, device = cairo_pdf, bg = "transparent"); ggsave(paste0(nm, ".png"), g, width = W, height = H, dpi = 300, bg = "transparent")
 }
 EXCLUDE_TERMS <- "organelle"   # broad term left out of the manuscript dot plots (RANK_PLOT_EXCLUDE_TERMS in the analysis settings); tests and q values are unchanged
-script_dir <- tryCatch(dirname(normalizePath(sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)[1]))), error = function(e) getwd())
-PK <- Sys.getenv("FIG_PK", file.path(dirname(script_dir), "projects"))   # results tree (default: ../projects of this package); FIG_OUT: output folder (default: ./output next to this script)
-here <- if (nzchar(Sys.getenv("FIG_OUT"))) Sys.getenv("FIG_OUT") else file.path(script_dir, "output")
+script_dir <- tryCatch(dirname(normalizePath(gsub("~+~", " ", sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)[1]), fixed = TRUE))), error = function(e) getwd())
+PKG_DIR <- dirname(script_dir)
+PK <- Sys.getenv("FIG_PK", if (exists("RESULTS_DIR")) RESULTS_DIR else file.path(PKG_DIR, "results"))   # results tree: <PK>/<project>/... (FIG_PK=results_deposited plots the archived results); FIG_OUT: output folder (default: <PK>/figures)
+here <- if (nzchar(Sys.getenv("FIG_OUT"))) Sys.getenv("FIG_OUT") else file.path(PK, "figures")
 dir.create(here, showWarnings = FALSE, recursive = TRUE)
 maps <- list(CC = list(map = "go_slim_cc", folder = "GO_CC", title = "GO (slim)\nCellular Component"),
              MF = list(map = "go_slim_mf", folder = "GO_MF", title = "GO (slim)\nMolecular Function"))
@@ -44,10 +45,10 @@ if (length(args)) sets <- Filter(function(s) s$dir %in% args, sets)
 
 read_terms <- function(s, m) {
   res <- if (s$kind == "meta") {
-    f <- file.path(PK, s$project, "results/2B_meta_gene/term_rank_meta", s$contrast, m$folder, paste0(s$contrast, "__term_rank_meta_", m$map, ".csv"))
+    f <- file.path(PK, s$project, "2B_meta_gene/term_rank_meta", s$contrast, m$folder, paste0(s$contrast, "__term_rank_meta_", m$map, ".csv"))
     read_csv(f, show_col_types = FALSE, col_types = cols(.default = col_guess(), ID = "c", Description = "c")) |> mutate(effect = signed_log2FE, q = stouffer_q, n_ag = n_evidence, n_ctrl = n_evidence_ctrl)
   } else {
-    f <- file.path(PK, s$project, "results/2A_rank_gene/term_rank_enrichment", s$contrast, m$folder, paste0(s$experiment, "__", s$contrast, "__term_rank_enrichment_", m$map, ".csv"))
+    f <- file.path(PK, s$project, "2A_rank_gene/term_rank_enrichment", s$contrast, m$folder, paste0(s$experiment, "__", s$contrast, "__term_rank_enrichment_", m$map, ".csv"))
     read_csv(f, show_col_types = FALSE, col_types = cols(.default = col_guess(), ID = "c", Description = "c")) |> mutate(effect = signed_log2FE, q = p.adjust, n_ag = n_evidence, n_ctrl = n_evidence_ctrl)
   }
   # unique to the treatment arm (evidence in the treatment arm, none in the control arm); only present in results from the no-cap test run
@@ -89,13 +90,13 @@ for (s in sets) {
 # ---- Supplementary Figure 1: volcano plots, apoA20 vs BMDC (LWP17) --------------------------------------------------------------------
 if (!length(args) || "suppfig1_apoA20_volcanoes" %in% args) {
   suppressPackageStartupMessages(library(ggrepel))
-  R <- file.path(PK, "apoA20_apoJ/results"); CN <- "apoA20_vs_BMDC_all_mouse_all"; EX <- "LWP17"
+  R <- file.path(PK, "apoA20_apoJ"); CN <- "apoA20_vs_BMDC_all_mouse_all"; EX <- "LWP17"
   od <- file.path(here, "suppfig1_apoA20_volcanoes"); dir.create(od, showWarnings = FALSE); unlink(list.files(od, full.names = TRUE))
   cc <- cols(.default = col_guess(), ID = "c", Description = "c")
   # antigens of a term in the arm where it is enriched: treatment side = members with evidence in the treatment arm (n_evidence),
   # control side = members detected in the control arm (n_evidence_ctrl: units, or cores for the core-level panel, with k_ctrl > 0)
   source_functions <- function() {
-    PKG_ROOT <<- dirname(PK); tools_dir <<- file.path(PKG_ROOT, "reference")
+    PKG_ROOT <<- PKG_DIR; tools_dir <<- file.path(PKG_ROOT, "reference")
     source(file.path(PKG_ROOT, "scripts", "analysis_functions.r"))
   }
   source_functions()
@@ -151,7 +152,7 @@ if (!length(args) || "figure1_BMDC_wholeproteome_panels" %in% args) {
   wp <- list(list(map = "go_standard_cc", folder = "GO_CC", title = "GO (standard) Cellular Component", id = "1i"),
              list(map = "go_standard_mf", folder = "GO_MF", title = "GO (standard) Molecular Function", id = "1i_MF"))
   for (w in wp) {
-    d <- read_csv(file.path(PK, "apoA20_apoJ/results/term_wholeproteome_ora/BMDC_mouse_wholeproteome", w$folder, paste0("LWP17__BMDC_mouse_wholeproteome__term_wholeproteome_ora_", w$map, ".csv")),
+    d <- read_csv(file.path(PK, "apoA20_apoJ/term_wholeproteome_ora/BMDC_mouse_wholeproteome", w$folder, paste0("LWP17__BMDC_mouse_wholeproteome__term_wholeproteome_ora_", w$map, ".csv")),
                   show_col_types = FALSE, col_types = cols(.default = col_guess(), ID = "c", Description = "c")) |>
       transmute(term = Description, n = n_term_units_foreground, x = signed_log2FE, q = p.adjust, neglog10q = -log10(pmax(p.adjust, 1e-300)), cls = ifelse(p.adjust <= Q_MAX, "sig", "ns"))   # n = foreground genes in the term
     write_csv(dplyr::select(d, term, log2_fold_enrichment = x, q, neglog10q, n_protein_antigens = n, class = cls), file.path(od, paste0("Fig", w$id, "_BMDC_wholeproteome_", w$map, "_data.csv")))
@@ -181,7 +182,7 @@ if (!length(args) || "figure1_BMDC_wholeproteome_panels" %in% args) {
 # of the term with evidence in the treatment arm, fill = -log10 q. (The volcano version of panel g stays in suppfig1_apoA20_volcanoes.)
 if (!length(args) || "suppfig1_apoA20_HCM_dotplot" %in% args) {
   od <- file.path(here, "suppfig1_apoA20_HCM_dotplot"); dir.create(od, showWarnings = FALSE); unlink(list.files(od, full.names = TRUE))
-  f <- file.path(PK, "apoA20_apoJ/results/2A_rank_gene/term_rank_enrichment/apoA20_vs_BMDC_all_mouse_all/HCM_localization/LWP17__apoA20_vs_BMDC_all_mouse_all__term_rank_enrichment_hcm_localization_mouse.csv")
+  f <- file.path(PK, "apoA20_apoJ/2A_rank_gene/term_rank_enrichment/apoA20_vs_BMDC_all_mouse_all/HCM_localization/LWP17__apoA20_vs_BMDC_all_mouse_all__term_rank_enrichment_hcm_localization_mouse.csv")
   d <- read_csv(f, show_col_types = FALSE, col_types = cols(.default = col_guess(), ID = "c", Description = "c")) |>
     filter(side == "treatment", direction == "treatment", p.adjust <= Q_MAX) |>
     transmute(term = sub(" \\(HCM localization roll-up;.*\\)$", "", Description), effect = signed_log2FE, q = p.adjust, n_ag = n_evidence, n_ctrl = n_evidence_ctrl) |> arrange(desc(effect))

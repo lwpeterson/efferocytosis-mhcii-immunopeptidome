@@ -3,6 +3,9 @@
 .RData
 Rplots.pdf
 ~$*
-config/local_paths.r
 .Rproj.user/
 *.fasta
+# written by run_all.R / installed locally
+/results/
+/reference/netmhciipan/
+/0_search_results/SILAM/sipros/percolator/

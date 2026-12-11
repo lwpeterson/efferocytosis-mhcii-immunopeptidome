@@ -1,12 +1,12 @@
-# ---- package bootstrap: locate the package root and load config/paths.r --------------------
+# ---- package bootstrap: locate the package root and load scripts/settings.r --------------------
 if (!exists("PKG_ROOT")) {
-  .a <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
+  .a <- gsub("~+~", " ", sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)), fixed = TRUE)
   .d <- if (length(.a)) dirname(normalizePath(.a[1])) else getwd()
-  while (!file.exists(file.path(.d, "config", "paths.r"))) {
+  while (!file.exists(file.path(.d, "run_all.R"))) {
     .p <- dirname(.d); if (.p == .d) stop("run from inside the package directory"); .d <- .p }
   PKG_ROOT <- .d; rm(.a, .d)
 }
-source(file.path(PKG_ROOT, "config", "paths.r"))
+source(file.path(PKG_ROOT, "scripts", "settings.r"))
 # -------------------------------------------------------------------------------------------
 # 0_sipros_group_fdr.R -- SILAM Sipros/Percolator PSMs -> group-specific FDR -> sipros_psm_standard.tsv (input of 1A_standardize.r).
 # Usage: Rscript scripts/0_sipros_group_fdr.R
@@ -19,24 +19,23 @@ source(file.path(PKG_ROOT, "config", "paths.r"))
 #      minimum from the lowest score up. Percolator is not rerun.
 #   3. Export: targets with min(q_global, q_group) <= 0.01 in the standard long format, with the modification-bearing peptide recovered from
 #      the Percolator target table and the per-PSM 15N enrichment (MS2IsotopicAbundances, 0-100). Exp10_v2 (unlabeled control) is not exported.
-# Input : projects/apoT/results/1D_core_contig_species_labelstate.csv (experiments other than LWP10)
-#         SIPROS_PSM_DIR (config/paths.r): {sample}_target_psms.tsv, {sample}_decoy_psms.tsv, {sample}.pin, target_swissprot_plus_contam.fasta
-# Output: 0_group_fdr_results/SILAM/{narrow_accessions.tsv, observed_peptides.tsv, <sample>_group_fdr_psms.tsv.gz, group_fdr_summary.tsv}
-#         0_search_results/SILAM/sipros/sipros_psm_standard.tsv
+# Input : <RESULTS_DIR>/apoT/1D_core_contig_species_labelstate.csv (experiments other than LWP10)
+#         SIPROS_PSM_DIR (scripts/settings.r): {sample}_target_psms.tsv, {sample}_decoy_psms.tsv, {sample}.pin, target_swissprot_plus_contam.fasta
+# Output: <RESULTS_DIR>/0_group_fdr_results/SILAM/{narrow_accessions.tsv, observed_peptides.tsv, <sample>_group_fdr_psms.tsv.gz, group_fdr_summary.tsv, sipros_psm_standard.tsv}
 # Needs the `cut` command (the .pin files are wide; only five columns are read).
 suppressPackageStartupMessages({ library(tidyverse); library(stringi) })
 
 SAMPLES <- c("Exp10_v1", "Exp10_v2", "Exp10_v3", "Exp11_v1", "Exp11_v3")
 NOT_EXPORTED <- "Exp10_v2"
 Q <- 0.01
-out_dir  <- file.path(PKG_ROOT, "0_group_fdr_results", "SILAM")
-std_file <- file.path(PKG_ROOT, "0_search_results", "SILAM", "sipros", "sipros_psm_standard.tsv")
-dir.create(out_dir, showWarnings = FALSE, recursive = TRUE); dir.create(dirname(std_file), showWarnings = FALSE, recursive = TRUE)
+out_dir  <- file.path(RESULTS_DIR, "0_group_fdr_results", "SILAM")
+std_file <- file.path(out_dir, "sipros_psm_standard.tsv")
+dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
 
 # ---- 1. observed peptides and source-protein accessions ---------------------------------------------------------------------------------
-one_d <- read_csv(file.path(PKG_ROOT, "projects", "apoT", "results", "1D_core_contig_species_labelstate.csv"), show_col_types = FALSE, progress = FALSE) |>
+one_d <- read_csv(file.path(RESULTS_DIR, "apoT", "1D_core_contig_species_labelstate.csv"), show_col_types = FALSE, progress = FALSE) |>
   filter(experiment != "LWP10")   # LWP10 is also a SILAM experiment and is not used for the reference lists
-if (!dir.exists(SIPROS_PSM_DIR)) stop("Percolator inputs not found in ", SIPROS_PSM_DIR, ": they are deposited separately (see README); the results of this step are included in 0_group_fdr_results/")
+if (!dir.exists(SIPROS_PSM_DIR)) stop("Percolator inputs not found in ", SIPROS_PSM_DIR, ": they are deposited with the PRIDE submission (see README); the results of this step are included in results_deposited/0_group_fdr_results/")
 hdr <- grep("^>", readLines(file.path(SIPROS_PSM_DIR, "target_swissprot_plus_contam.fasta")), value = TRUE)
 db_acc <- str_match(hdr, "^>(?:sp|tr)\\|([^|]+)\\|")[, 2]; db_acc <- db_acc[!is.na(db_acc)]   # contaminant entries are never narrow
 acc_tbl <- one_d |> distinct(peptide_strip, protein_ids_mouse) |> separate_longer_delim(protein_ids_mouse, ";") |>

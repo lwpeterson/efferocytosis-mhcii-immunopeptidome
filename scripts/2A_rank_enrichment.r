@@ -1,17 +1,17 @@
-# ---- package bootstrap: locate the package root and load config/paths.r --------------------
+# ---- package bootstrap: locate the package root and load scripts/settings.r --------------------
 if (!exists("PKG_ROOT")) {
-  .a <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
+  .a <- gsub("~+~", " ", sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)), fixed = TRUE)
   .d <- if (length(.a)) dirname(normalizePath(.a[1])) else getwd()
-  while (!file.exists(file.path(.d, "config", "paths.r"))) {
+  while (!file.exists(file.path(.d, "run_all.R"))) {
     .p <- dirname(.d); if (.p == .d) stop("run from inside the package directory"); .d <- .p }
   PKG_ROOT <- .d; rm(.a, .d)
 }
-source(file.path(PKG_ROOT, "config", "paths.r"))
+source(file.path(PKG_ROOT, "scripts", "settings.r"))
 # -------------------------------------------------------------------------------------------
 # 2A_rank_enrichment.r -- per-experiment rank enrichment for every project, plus the membership ORA.
 # Usage: Rscript scripts/2A_rank_enrichment.r
-# Input : projects/<project>/manifest.tsv and results/1D_core_contig_species_labelstate.csv
-# Output: projects/<project>/results/2A_rank_gene/ (and 2A_rank_core/ for the CORE_RUN contrast)
+# Input : projects/<project>/manifest.tsv and <RESULTS_DIR>/<project>/1D_core_contig_species_labelstate.csv
+# Output: <RESULTS_DIR>/<project>/2A_rank_gene/ (and 2A_rank_core/ for the CORE_RUN contrast)
 #           unit_id_rank/<experiment>__<contrast>__<map>.csv     one row per ranked unit: symbols, member genes, cores, score, detection in each arm
 #           term_rank_enrichment/<contrast>/<map folder>/*.csv   Mann-Whitney rank enrichment per term (maps listed in the manifest)
 #           unit_id_membership/, term_membership_ora/term_membership_ora.csv   (MEMBERSHIP_RUN contrast only) detection group of each unit and the
@@ -61,14 +61,14 @@ read_comparisons <- function(mf) {
 
 for (project in projects) {
   message("\n== ", project)
-  work_dir <- file.path(PKG_ROOT, "projects", project); mf <- file.path(work_dir, "manifest.tsv")
-  d1 <- read_1d(file.path(work_dir, "results", "1D_core_contig_species_labelstate.csv"))
+  mf <- file.path(PKG_ROOT, "projects", project, "manifest.tsv"); res_root <- file.path(RESULTS_DIR, project)
+  d1 <- read_1d(file.path(res_root, "1D_core_contig_species_labelstate.csv"))
   c2u <- core_to_uniprot(d1)
   native <- NULL
   analyses <- c(read_contrasts(mf), read_comparisons(mf))
-  out_dirs <- c(gene = file.path(work_dir, "results", "2A_rank_gene"))
-  if (project == CORE_RUN$project) out_dirs <- c(out_dirs, core = file.path(work_dir, "results", "2A_rank_core"))
-  unlink(file.path(work_dir, "results", "2A_rank_core"), recursive = TRUE)
+  out_dirs <- c(gene = file.path(res_root, "2A_rank_gene"))
+  if (project == CORE_RUN$project) out_dirs <- c(out_dirs, core = file.path(res_root, "2A_rank_core"))
+  unlink(file.path(res_root, "2A_rank_core"), recursive = TRUE)
   for (d in out_dirs) { unlink(d, recursive = TRUE); dir.create(d, recursive = TRUE) }
   membership <- list()
 

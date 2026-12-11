@@ -1,30 +1,30 @@
-# ---- package bootstrap: locate the package root and load config/paths.r --------------------
+# ---- package bootstrap: locate the package root and load scripts/settings.r --------------------
 if (!exists("PKG_ROOT")) {
-  .a <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
+  .a <- gsub("~+~", " ", sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)), fixed = TRUE)
   .d <- if (length(.a)) dirname(normalizePath(.a[1])) else getwd()
-  while (!file.exists(file.path(.d, "config", "paths.r"))) {
+  while (!file.exists(file.path(.d, "run_all.R"))) {
     .p <- dirname(.d); if (.p == .d) stop("run from inside the package directory"); .d <- .p }
   PKG_ROOT <- .d; rm(.a, .d)
 }
-source(file.path(PKG_ROOT, "config", "paths.r"))
+source(file.path(PKG_ROOT, "scripts", "settings.r"))
 # -------------------------------------------------------------------------------------------
 # 2A_wholeproteome_ORA.r -- BMDC whole-proteome over-representation analysis (LWP17 triplicate).
 # Usage: Rscript scripts/2A_wholeproteome_ORA.r
 # Foreground = protein-antigen units of the mouse genes of the cores detected in the BMDC arm (genes linked through shared cores form one unit); universe = every
 # annotated mouse gene, with the detected genes merged into their units (GO standard, CC and MF; a unit carries the union of its genes' terms, counted once);
 # one-sided hypergeometric per term, BH across terms with >= 10 foreground units.
-# Input : projects/apoA20_apoJ/results/1D_core_contig_species_labelstate.csv
-# Output: projects/apoA20_apoJ/results/term_wholeproteome_ora/<contrast>/<map folder>/ term_wholeproteome_ora_<map>.csv (one row per term) and
+# Input : <RESULTS_DIR>/apoA20_apoJ/1D_core_contig_species_labelstate.csv
+# Output: <RESULTS_DIR>/apoA20_apoJ/term_wholeproteome_ora/<contrast>/<map folder>/ term_wholeproteome_ora_<map>.csv (one row per term) and
 #         unit_id_wholeproteome_<map>.csv (foreground units with symbols)
 source(file.path(PKG_ROOT, "scripts", "analysis_functions.r"))
 
-work_dir <- file.path(PKG_ROOT, "projects", "apoA20_apoJ")
-out_dir  <- file.path(work_dir, "results", "term_wholeproteome_ora")
+res_root <- file.path(RESULTS_DIR, "apoA20_apoJ")
+out_dir  <- file.path(res_root, "term_wholeproteome_ora")
 name <- "BMDC_mouse_wholeproteome"; ex <- "LWP17"; go_map <- "mouse"
 maps <- c("go_standard_cc", "go_standard_mf")
 min_genes <- 10L
 
-d1 <- read_1d(file.path(work_dir, "results", "1D_core_contig_species_labelstate.csv"))
+d1 <- read_1d(file.path(res_root, "1D_core_contig_species_labelstate.csv"))
 c2u <- core_to_uniprot(d1)
 engines <- unique(d1$engine[d1$experiment == ex])
 sc <- comparison_scores(d1, ex, "BMDC", "BMDC", pairs = list(c("all", "mouse_all")), univ_species = "mouse", engines = engines,

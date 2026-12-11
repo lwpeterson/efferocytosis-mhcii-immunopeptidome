@@ -1,20 +1,20 @@
-# ---- package bootstrap: locate the package root and load config/paths.r --------------------
+# ---- package bootstrap: locate the package root and load scripts/settings.r --------------------
 if (!exists("PKG_ROOT")) {
-  .a <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
+  .a <- gsub("~+~", " ", sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)), fixed = TRUE)
   .d <- if (length(.a)) dirname(normalizePath(.a[1])) else getwd()
-  while (!file.exists(file.path(.d, "config", "paths.r"))) {
+  while (!file.exists(file.path(.d, "run_all.R"))) {
     .p <- dirname(.d); if (.p == .d) stop("run from inside the package directory"); .d <- .p }
   PKG_ROOT <- .d; rm(.a, .d)
 }
-source(file.path(PKG_ROOT, "config", "paths.r"))
+source(file.path(PKG_ROOT, "scripts", "settings.r"))
 # -------------------------------------------------------------------------------------------
 # 2B_meta.r -- Stouffer meta-analysis across experiments of the 2A results (apoT, SILAC, SILAM; apoA20/apoJ have one experiment).
 # Usage: Rscript scripts/2B_meta.r
 # Rank meta  : per (contrast, map, side, term) the one-sided Mann-Whitney p-values of the experiments are combined,
 #              z = qnorm(p, upper), Stouffer z = sum(z) / sqrt(number of experiments of the contrast) (an experiment that did not test the
 #              term contributes z = 0, i.e. p = 0.5; the denominator still counts every experiment), BH across terms per side; effect = median AUC, signed_log2FE = log2(AUC/(1-AUC)).
-# Input : projects/<project>/results/2A_rank_gene
-# Output: projects/<project>/results/2B_meta_gene
+# Input : <RESULTS_DIR>/<project>/2A_rank_gene
+# Output: <RESULTS_DIR>/<project>/2B_meta_gene
 #           term_rank_meta/<contrast>/<map folder>/<contrast>__term_rank_meta_<map>.csv
 suppressPackageStartupMessages({ library(dplyr); library(readr); library(purrr) })
 Q_EXPERIMENT <- 0.01   # per-experiment BH threshold used to count significant experiments
@@ -32,8 +32,8 @@ zscore <- function(p) qnorm(pmin(pmax(p, 1e-15), 1 - 1e-15), lower.tail = FALSE)
 
 for (project in c("apoT", "SILAC", "SILAM")) {
   unit <- "gene"
-  in_dir <- file.path(PKG_ROOT, "projects", project, "results", paste0("2A_rank_", unit))
-  out_dir <- file.path(PKG_ROOT, "projects", project, "results", paste0("2B_meta_", unit))
+  in_dir <- file.path(RESULTS_DIR, project, paste0("2A_rank_", unit))
+  out_dir <- file.path(RESULTS_DIR, project, paste0("2B_meta_", unit))
   unlink(out_dir, recursive = TRUE)
 
   # ---- rank meta

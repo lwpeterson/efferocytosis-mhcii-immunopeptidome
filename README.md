@@ -2,47 +2,49 @@
 
 Code and data for the computational analysis in "Efferocytosis supplies homeostatic self-antigens that tickle the regulatory T cell repertoire" of the BM-APC MHC class II immunopeptidome after efferocytosis (unlabeled apoA20, apoJ and apoT datasets, SILAC, SILAM). Search parameters, instrument settings and sample information are in the manuscript's Extended Data tables and the PRIDE/ProteomeXchange submission; this package starts from the search-engine result tables.
 
-**For reviewers:** the proteins, scores and term statistics behind every figure panel are in `supplementary_tables/` (Supplementary Tables 1-4, Excel, each with a Legend sheet; the sheets are also in `csv/`). `scripts/2C_supplementary_tables.r` builds them.
+**For reviewers:** the proteins, scores and term statistics behind every figure panel are in `results_deposited/supplementary_tables/` (Supplementary Tables 1-4, Excel, each with a Legend sheet; the sheets are also in `csv/`). `scripts/2C_supplementary_tables.r` builds them.
 
 ## Contents
 
 ```
 README.md
-supplementary_tables/          Supplementary Tables 1-4 (.xlsx) and the sheets as CSV
+run_all.R                      runs the whole analysis in order (see "Run order")
+scripts/                       the analysis (one script per stage, each loops over all projects), settings.r (locations and switches),
+                               install_dependencies.r, install_netmhciipan.r
 plotting/figure_dotplots.R     R script for the dot plots and volcano plots (Figs 1-2, Supplementary Fig 1)
-config/paths.r                 locations of inputs that are not in the package (set once)
-scripts/                       the analysis (one script per stage, each loops over all projects)
-reference/                     term maps, ortholog table, GO-slim term list, gene-symbol cache
-0_search_results/<project>/    the engine tables read by 1A_standardize.r and the FragPipe run parameters (SILAM: the Sipros PSM table `sipros_psm_standard.tsv`)
-0_group_fdr_results/SILAM/     Sipros group-specific FDR (step 3): narrow lists, per-sample PSM tables, summary
-projects/<project>/
-    manifest.tsv               inputs (file, engine, sample, experiment, condition, replicate, isotope label) and, for
+reference/                     term maps, ortholog table, GO-slim term list, gene-symbol cache, UniProt FASTA files (fasta/, gzip),
+                               Supplementary Table legends (supplementary_table_legends/); netmhciipan/ is where NetMHCIIpan is installed (optional)
+0_search_results/<project>/    the engine tables read by 1A_standardize.r and the FragPipe run parameters
+projects/<project>/manifest.tsv  inputs (file, engine, sample, experiment, condition, replicate, isotope label) and, for
                                SILAC/SILAM, the comparisons; for apoT/apoA20/apoJ the treatment-vs-control contrasts
-    results/                   1A and 1D tables, NetMHCIIpan output, 2A/2B results
+results_deposited/             the results of the submission (never written to): <project>/ (1A and 1D tables, NetMHCIIpan output, 2A/2B results),
+                               0_group_fdr_results/SILAM/ (Sipros group-specific FDR: narrow lists, per-sample PSM tables, summary, sipros_psm_standard.tsv),
+                               supplementary_tables/ (Supplementary Tables 1-4)
+results/                       created by run_all.R: the same layout, written from scratch
 ```
 
 Projects: `apoT` (five independent experiments: LWP07, 10, 12, 13, 14), `apoA20_apoJ` (one experiment, LWP17, three replicate runs per condition), `SILAC` (LWP01, LWP05), `SILAM` (LWP10, LWP11).
 
 ## Run order
 
-Run from the package directory. R 4.6.0 with the packages listed below; step 3 needs the `cut` command.
+`Rscript run_all.R` (or `source("run_all.R")` in R) runs every step below in order and writes only to `results/` (a new folder; `results_deposited/` is not touched). It needs R 4.6.0 and the packages listed under Software (missing ones are installed on request), about 1 GB of free disk space, and the `cut` command for step 0. At the end it compares the new tables with `results_deposited/` and writes `results/comparison_to_deposited.csv`. Locations and switches (output folder, the mouse and human FASTA files `MOUSE_FASTA` and `HUMAN_FASTA`, NetMHCIIpan location) are in `scripts/settings.r`; they can be set at the top of `run_all.R` or as environment variables. Each script can also be run alone (`Rscript scripts/<script>`), in this order:
 
-| Step | Script | Reads | Writes |
+| Step | Script | Reads | Writes (`results/`) |
 |---|---|---|---|
-| 1 | `scripts/1A_standardize.r` | engine tables in `0_search_results/` | `projects/*/results/1A_standardized_<engine>.csv` |
-| 2 | `scripts/1D_process.r` | 1A files, reference proteomes | `projects/*/results/1D_core_contig_species_labelstate.csv`, `netmhciipan/` |
-| 3 | `scripts/0_sipros_group_fdr.R` (needs the Percolator inputs, see below) | apoT 1D file, Sipros/Percolator files | `0_group_fdr_results/SILAM/`, `0_search_results/SILAM/sipros/sipros_psm_standard.tsv` |
-| 4 | `scripts/1A_standardize.r` and `1D_process.r` again | | add the SILAM Sipros engine |
-| 5 | `scripts/2A_rank_enrichment.r` | 1D files, manifests, `reference/` | `projects/*/results/2A_rank_gene/`, `2A_rank_core/` (apoA20 slim CC and MF) |
-| 6 | `scripts/2A_wholeproteome_ORA.r` | apoA20_apoJ 1D file | `projects/apoA20_apoJ/results/term_wholeproteome_ora/` |
-| 7 | `scripts/2B_meta.r` | 2A results | `projects/{apoT,SILAC,SILAM}/results/2B_meta_gene/` |
-| 8 | `scripts/2C_supplementary_tables.r` | 1D files, 2A (`unit_id_rank`, `unit_id_membership`, `term_rank_enrichment`, `term_membership_ora`, `2A_rank_core`), 2B, `term_wholeproteome_ora/`, `supplementary_tables/legends/` | `supplementary_tables/`: `Supplementary_Table1_peptide_cores.xlsx`, `Supplementary_Table2_Figure1.xlsx`, `Supplementary_Table3_EDFigure1.xlsx`, `Supplementary_Table4_Figure2.xlsx` (each with a Legend sheet; per panel a term-statistics sheet followed by the unit sheet; the sheets also as CSV in `csv/`) |
+| 1 | `scripts/1A_standardize.r` | engine tables in `0_search_results/` | `<project>/1A_standardized_<engine>.csv` |
+| 2 | `scripts/1D_process.r` | 1A files, reference proteomes (`reference/fasta/`), NetMHCIIpan predictions | `<project>/1D_core_contig_species_labelstate.csv`, `<project>/netmhciipan/` |
+| 3 | `scripts/0_sipros_group_fdr.R` (only with the Percolator inputs, see below) | apoT 1D file, Sipros/Percolator files | `0_group_fdr_results/SILAM/` (including `sipros_psm_standard.tsv`) |
+| 4 | `scripts/2A_rank_enrichment.r` | 1D files, manifests, `reference/` | `<project>/2A_rank_gene/`, `2A_rank_core/` (apoA20 slim CC and MF) |
+| 5 | `scripts/2A_wholeproteome_ORA.r` | apoA20_apoJ 1D file | `apoA20_apoJ/term_wholeproteome_ora/` |
+| 6 | `scripts/2B_meta.r` | 2A results | `{apoT,SILAC,SILAM}/2B_meta_gene/` |
+| 7 | `scripts/2C_supplementary_tables.r` | 1D files, 2A (`unit_id_rank`, `unit_id_membership`, `term_rank_enrichment`, `term_membership_ora`, `2A_rank_core`), 2B, `term_wholeproteome_ora/`, `reference/supplementary_table_legends/` | `supplementary_tables/`: `Supplementary_Table1_peptide_cores.xlsx`, `Supplementary_Table2_Figure1.xlsx`, `Supplementary_Table3_EDFigure1.xlsx`, `Supplementary_Table4_Figure2.xlsx` (each with a Legend sheet; per panel a term-statistics sheet followed by the unit sheet; the sheets also as CSV in `csv/`) |
+| 8 | `plotting/figure_dotplots.R` | 2A, 2B and whole-proteome results | `figures/` |
 
-**Percolator inputs (not in this repository):** the Sipros/Percolator tables and `.pin` files read by step 3 (about 660 MB) are too large for GitHub and will be deposited with the PRIDE/ProteomeXchange submission at publication; the step 3 results (`0_group_fdr_results/SILAM/` and `sipros_psm_standard.tsv`) are included, so steps 1-2 and 5-8 run without them.
+**Percolator inputs (not in this repository):** the Sipros/Percolator tables and `.pin` files read by step 3 (about 660 MB) are too large for GitHub and will be deposited with the PRIDE/ProteomeXchange submission at publication. Without them `run_all.R` skips step 3 and uses the step 3 result of the submission (`results_deposited/0_group_fdr_results/SILAM/sipros_psm_standard.tsv`), so all other steps run unchanged. To rerun step 3, put the files in `0_search_results/SILAM/sipros/percolator/` (or set `SIPROS_PSM_DIR`).
 
-Step 3 builds its reference peptide and protein lists from the apoT 1D file (experiments other than LWP10), so apoT must pass through steps 1 and 2 first. Step 1 skips an engine whose input does not exist yet, which is why steps 1 and 2 are repeated in step 4. All scripts overwrite their outputs and are deterministic (no random numbers).
+Step 3 builds its reference peptide and protein lists from the apoT 1D file (experiments other than LWP10), and 1A reads its output for the SILAM Sipros engine. `run_all.R` therefore processes apoT first (steps 1-2), runs step 3, and then processes the other projects (steps 1-2), so no project is processed twice. All scripts overwrite their outputs and are deterministic (no random numbers).
 
-`config/paths.r` defines the package root and two locations outside it: `NETMHCIIPAN_HOME` (NetMHCIIpan-4.3 install; only needed to regenerate `netmhciipan/1B_netmhciipan_output.csv`, which is included and reused) and `FASTA_DIR` (UniProt FASTA files, below). Set them as environment variables or in `config/local_paths.r` (see `config/local_paths.example.r`).
+**NetMHCIIpan-4.3** (licensed software, not redistributable) is only needed to recompute the predictions. By default (`RECOMPUTE_NETMHCIIPAN <- FALSE`) step 2 reuses the predictions of the submission (`results_deposited/<project>/netmhciipan/1B_netmhciipan_output.csv`) and only predicts peptides that file does not cover. To recompute them, request NetMHCIIpan-4.3 from https://services.healthtech.dtu.dk/services/NetMHCIIpan-4.3/, run `Rscript scripts/install_netmhciipan.r <downloaded .tar.gz>` (it installs into `reference/netmhciipan/`, the default `NETMHCIIPAN_HOME`, and runs a test prediction) and set `RECOMPUTE_NETMHCIIPAN <- TRUE`.
 
 ## What each stage does
 
@@ -101,13 +103,14 @@ Step 3 builds its reference peptide and protein lists from the apoT 1D file (exp
 | `reference/term_map_configs/maps/HCM_localization_mouse.rds` | Human Cell Map localization (file dated 2025-10-14; human map converted to mouse with NCBI gene_orthologs one-to-one orthologs, retrieved 2026-10-16) |
 | `reference/term_map_configs/maps/processed/ortholog_one_to_one_human_mouse.csv` | one-to-one human-mouse Entrez orthologs |
 | `reference/.goslim.obo` | GO generic slim term list (GO release 2026-07-26) |
+| `reference/supplementary_table_legends/` | Legend sheets of Supplementary Tables 1-4 |
 | `reference/uniprot_gene_symbol_cache.tsv` | UniProt accession to gene symbol, used only for accessions missing from the Bioconductor annotation (membership check) |
 
-UniProt FASTA files (not included; `FASTA_DIR`): `uniprotkb_mouse_10090_2026_08_04_canonical_isoform.fasta` (97,202 entries, md5 6cba90aec52feb8e56bc645616ecd470), `uniprotkb_human_9606_2025_08_04_canonical_isoforms.fasta` (232,922 entries, md5 ee6c3d1c121f0edba53febc7618a8c6e). The Sipros search database `target_swissprot_plus_contam.fasta` (17,376 entries, md5 6ec1df2198879d15d7d50eb01954dc75) is part of the separately deposited Percolator inputs.
+UniProt FASTA files (`reference/fasta/`, gzip-compressed; the md5 is of the uncompressed file): `uniprotkb_mouse_10090_2026_08_04_canonical_isoform.fasta` (97,202 entries, md5 6cba90aec52feb8e56bc645616ecd470), `uniprotkb_human_9606_2025_08_04_canonical_isoforms.fasta` (232,922 entries, md5 ee6c3d1c121f0edba53febc7618a8c6e). The Sipros search database `target_swissprot_plus_contam.fasta` (17,376 entries, md5 6ec1df2198879d15d7d50eb01954dc75) is part of the separately deposited Percolator inputs.
 
 ## Software
 
-R 4.6.0 (the exact versions of the run are in `sessionInfo.txt`); Bioconductor 3.23: AnnotationDbi 1.74.0, org.Mm.eg.db 3.23.0, org.Hs.eg.db 3.23.1, GO.db 3.23.1, Biostrings 2.80.1, BiocGenerics 0.58.1; CRAN: igraph, openxlsx (supplementary workbooks), ggplot2, ggtext, ggrepel (plotting), dplyr 1.2.1, readr 2.2.0, tidyr 1.3.2, purrr 1.2.2, stringr 1.6.0, tibble 3.3.1, tidyverse 2.0.0, stringi 1.8.7. NetMHCIIpan-4.3 (not included). To record the versions of your own run: `writeLines(capture.output(sessionInfo()), "sessionInfo.txt")`. Search engines (not included): PEAKS Studio 10.6 and 13; FragPipe 24.0 with MSFragger 4.4.1, Philosopher 5.1.3-RC9, IonQuant 1.11.20, MSBooster 1.4.14 and Percolator 3.7.1; Sipros 5.0.1 with Percolator 3.06.5.
+R 4.6.0 (the exact versions of the run are in `sessionInfo.txt`); Bioconductor 3.23: AnnotationDbi 1.74.0, org.Mm.eg.db 3.23.0, org.Hs.eg.db 3.23.1, GO.db 3.23.1, Biostrings 2.80.1, BiocGenerics 0.58.1; CRAN: igraph, openxlsx (supplementary workbooks), ggplot2, ggtext, ggrepel (plotting), dplyr 1.2.1, readr 2.2.0, tidyr 1.3.2, purrr 1.2.2, stringr 1.6.0, tibble 3.3.1, tidyverse 2.0.0, stringi 1.8.7. NetMHCIIpan-4.3 (not included, see Run order). `run_all.R` writes the versions of your own run to `results/sessionInfo.txt`. Search engines (not included): PEAKS Studio 10.6 and 13; FragPipe 24.0 with MSFragger 4.4.1, Philosopher 5.1.3-RC9, IonQuant 1.11.20, MSBooster 1.4.14 and Percolator 3.7.1; Sipros 5.0.1 with Percolator 3.06.5.
 
 ## Figure preparation
 
@@ -121,7 +124,7 @@ Figure panels were produced in R as vector graphics and assembled in Adobe Illus
 | Fig 1i (BM-APC alone, GO standard) | same | `term_wholeproteome_ora` |
 | Supplementary Fig 1 / ED Fig 1 d-g volcano plots and Human Cell Map dot plot | same | `term_rank_enrichment` (gene and core), `term_membership_ora` |
 
-The script reads `projects/` and writes one folder per panel set, each with a `_data.csv` table of the plotted values, to `plotting/output/` (override with `FIG_PK` and `FIG_OUT`). It needs ggplot2, ggtext, ggrepel and the Arial font. The term lists, statistics and proteins behind the panels are in the Supplementary Tables. Regenerated panels can differ from the submitted figures in label placement and text spacing (label placement by `ggrepel`, `ggtext` and font versions); the plotted data are the same. The Illustrator step (layout and typography) is not scripted.
+The script reads `results/` (`FIG_PK=results_deposited` plots the archived results) and writes one folder per panel set, each with a `_data.csv` table of the plotted values, to `results/figures/` (override with `FIG_OUT`). It needs ggplot2, ggtext, ggrepel and the Arial font. The term lists, statistics and proteins behind the panels are in the Supplementary Tables. Regenerated panels can differ from the submitted figures in label placement and text spacing (label placement by `ggrepel`, `ggtext` and font versions); the plotted data are the same. The Illustrator step (layout and typography) is not scripted.
 
 The Supplementary Figure heatmap shows the nuclear antigens detected in the apoA20 and apoT treatment arms, with direct SLE autoantibody targets and their CORUM complex partners annotated. The nuclear antigens are the units with TRUE in the `GO:0005634 | nucleus` column of the apoA20 (Fig1k) and apoT (Fig1n) sheets of Supplementary Table 2; the heatmap shows those detected in at least 2 of the 3 apoA20 treatment runs.
 

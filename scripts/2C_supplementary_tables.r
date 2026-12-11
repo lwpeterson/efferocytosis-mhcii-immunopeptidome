@@ -1,20 +1,20 @@
-# ---- package bootstrap: locate the package root and load config/paths.r --------------------
+# ---- package bootstrap: locate the package root and load scripts/settings.r --------------------
 if (!exists("PKG_ROOT")) {
-  .a <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
+  .a <- gsub("~+~", " ", sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)), fixed = TRUE)
   .d <- if (length(.a)) dirname(normalizePath(.a[1])) else getwd()
-  while (!file.exists(file.path(.d, "config", "paths.r"))) {
+  while (!file.exists(file.path(.d, "run_all.R"))) {
     .p <- dirname(.d); if (.p == .d) stop("run from inside the package directory"); .d <- .p }
   PKG_ROOT <- .d; rm(.a, .d)
 }
-source(file.path(PKG_ROOT, "config", "paths.r"))
+source(file.path(PKG_ROOT, "scripts", "settings.r"))
 # -------------------------------------------------------------------------------------------
 # 2C_supplementary_tables.r -- supplementary tables (run after 2A_rank_enrichment.r, 2A_wholeproteome_ORA.r and 2B_meta.r)
 # Usage: Rscript scripts/2C_supplementary_tables.r
-# Output: supplementary_tables/
+# Output: <RESULTS_DIR>/supplementary_tables/
 #   Supplementary_Table1_peptide_cores.xlsx   peptides, cores, species and label assignments (one sheet per project)
 #   Supplementary_Table2_Figure1.xlsx, Supplementary_Table3_EDFigure1.xlsx, Supplementary_Table4_Figure2.xlsx
 #                                             per figure panel a term-statistics sheet followed by the ranked units with one TRUE/FALSE column per significant term
-#   Each workbook starts with a Legend sheet (legends/<workbook>.csv); csv/ holds the sheets as CSV files.
+#   Each workbook starts with a Legend sheet (reference/supplementary_table_legends/<workbook>.csv); csv/ holds the sheets as CSV files.
 # Table 2-4 columns: unit_symbols, unit_entrez_ids (unit = genes linked through shared cores; see the legend); score (one experiment) or
 #   score_median + score_<experiment> (2A unit score: median over the unit's cores of the log2 intensity ratio, treatment minus control; median over
 #   the experiments that scored the unit; empty = not scored); detection_group (membership panels: treat_only, shared, ctrl_only); the term columns.
@@ -24,8 +24,9 @@ source(file.path(PKG_ROOT, "config", "paths.r"))
 # Rows are sorted by score (descending); the membership and whole-proteome panels have no score and are sorted by detection group and number of terms.
 suppressPackageStartupMessages({ library(dplyr); library(readr); library(purrr); library(tidyr); library(AnnotationDbi); library(org.Mm.eg.db); library(org.Hs.eg.db) })
 Q_TERM <- 0.01
-OUT <- file.path(PKG_ROOT, "supplementary_tables"); CSV <- file.path(OUT, "csv"); dir.create(CSV, recursive = TRUE, showWarnings = FALSE)
-unlink(c(list.files(CSV, full.names = TRUE), list.files(OUT, pattern = "\\.xlsx$", full.names = TRUE)))   # legends/ is kept
+OUT <- file.path(RESULTS_DIR, "supplementary_tables"); CSV <- file.path(OUT, "csv"); dir.create(CSV, recursive = TRUE, showWarnings = FALSE)
+LEGENDS <- file.path(PKG_ROOT, "reference", "supplementary_table_legends")
+unlink(c(list.files(CSV, full.names = TRUE), list.files(OUT, pattern = "\\.xlsx$", full.names = TRUE)))
 A20 <- "apoA20_vs_BMDC_all_mouse_all"
 PANELS <- tibble::tribble(
   ~panel,     ~kind,        ~project,       ~contrast,                      ~map,                     ~direction,
@@ -53,7 +54,7 @@ read_dir <- function(d, pattern = "\\.csv$") {
   f <- list.files(d, pattern = pattern, recursive = TRUE, full.names = TRUE)
   if (length(f)) purrr::map_dfr(f, read_chr) else NULL
 }
-res_dir <- function(project, ...) file.path(PKG_ROOT, "projects", project, "results", ...)
+res_dir <- function(project, ...) file.path(RESULTS_DIR, project, ...)
 split_ids <- function(x) strsplit(x, "/", fixed = TRUE)
 
 # UniProt accessions (";"-separated) -> gene symbols: cached UniProt symbols first, then the mouse and human annotation packages
@@ -222,7 +223,7 @@ add_sheet <- function(wb, name, d) {
 }
 for (nm in names(sheets_of)) {
   wb <- openxlsx::createWorkbook()
-  add_sheet(wb, "Legend", readr::read_csv(file.path(OUT, "legends", paste0(nm, ".csv")), show_col_types = FALSE, progress = FALSE))
+  add_sheet(wb, "Legend", readr::read_csv(file.path(LEGENDS, paste0(nm, ".csv")), show_col_types = FALSE, progress = FALSE))
   for (sh in names(sheets_of[[nm]])) {
     f <- file.path(CSV, sheets_of[[nm]][[sh]])
     if (file.exists(f)) add_sheet(wb, sh, readr::read_csv(f, show_col_types = FALSE, guess_max = 1e5, progress = FALSE))

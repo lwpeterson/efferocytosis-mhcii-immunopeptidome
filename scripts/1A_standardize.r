@@ -1,18 +1,19 @@
-# ---- package bootstrap: locate the package root and load config/paths.r --------------------
+# ---- package bootstrap: locate the package root and load scripts/settings.r --------------------
 if (!exists("PKG_ROOT")) {
-  .a <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
+  .a <- gsub("~+~", " ", sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)), fixed = TRUE)
   .d <- if (length(.a)) dirname(normalizePath(.a[1])) else getwd()
-  while (!file.exists(file.path(.d, "config", "paths.r"))) {
+  while (!file.exists(file.path(.d, "run_all.R"))) {
     .p <- dirname(.d); if (.p == .d) stop("run from inside the package directory"); .d <- .p }
   PKG_ROOT <- .d; rm(.a, .d)
 }
-source(file.path(PKG_ROOT, "config", "paths.r"))
+source(file.path(PKG_ROOT, "scripts", "settings.r"))
 # -------------------------------------------------------------------------------------------
 # 1A_standardize.r -- engine result tables -> 1A_standardized_<engine>.csv, one row per (peptide_mod, run), for every project.
 # Usage: Rscript scripts/1A_standardize.r
 # Input : projects/<project>/manifest.tsv (`inputs` section: file, engine, quant_column, experiment, condition, bioreplicate, isotope_label)
 #         FragPipe combined_modified_peptide.tsv, PEAKS peptide CSV exports, and the Sipros table written by 0_sipros_group_fdr.R
-# Output: projects/<project>/results/1A_standardized_<engine>.csv with the columns
+#         (manifest path {RESULTS}/0_group_fdr_results/SILAM/sipros_psm_standard.tsv = <RESULTS_DIR>/...)
+# Output: <RESULTS_DIR>/<project>/1A_standardized_<engine>.csv with the columns
 #         experiment, engine, run, condition, bioreplicate, peptide_mod, peptide_strip, label_state, intensity, neglog10p,
 #         protein_ids_engine, ptm_summary, source_file
 # Rows are dropped when every protein is a contaminant entry (all engines) or a FragPipe decoy (rev_ prefix); Sipros decoys are handled in 0_sipros_group_fdr.R.
@@ -93,6 +94,7 @@ read_inputs <- function(path, project_dir) {
   b <- l[(h[k] + 1L):end]; b <- b[!grepl("^\\s*\"?#|^\\s*$", b)]
   m <- read_tsv(I(paste(b, collapse = "\n")), show_col_types = FALSE, progress = FALSE, col_types = cols(.default = "c"))
   colnames(m) <- tolower(gsub("[^A-Za-z0-9]+", "", colnames(m)))
+  m$file <- ifelse(startsWith(m$file, "{RESULTS}"), paste0(RESULTS_DIR, substring(m$file, 10)), m$file)   # {RESULTS} = RESULTS_DIR
   m |> transmute(file = ifelse(grepl("^(/|~)", file), file, normalizePath(file.path(project_dir, file), mustWork = FALSE)), engine = tolower(engine),
                  quant_column = quantcolumn, experiment, condition, bioreplicate,
                  isotope_label = if ("isotopelabel" %in% names(m)) isotopelabel else NA_character_,
@@ -106,8 +108,9 @@ canonical <- function(std, engine) {
     filter(!is.na(peptide_strip), peptide_strip != "", !is.na(run), run != "") |> select(all_of(CANONICAL_COLS)) |> as.data.frame()
 }
 
-for (project in names(LABEL_SCHEME)) {
+for (project in run_projects(names(LABEL_SCHEME))) {
   project_dir <- file.path(PKG_ROOT, "projects", project)
+  dir.create(file.path(RESULTS_DIR, project), showWarnings = FALSE, recursive = TRUE)
   inputs <- read_inputs(file.path(project_dir, "manifest.tsv"), project_dir)
   for (engine in sort(unique(inputs$engine))) {
     scheme <- LABEL_SCHEME[[project]][[engine]]
@@ -169,6 +172,6 @@ for (project in names(LABEL_SCHEME)) {
         mutate(neglog10p = -log10(pmax(best_q, .Machine$double.xmin)),
                ptm_summary = sprintf("15N_pct=%.4g[%.4g-%.4g];n_psms=%d", enr_median, enr_min, enr_max, n_psms))
     }
-    write_csv(canonical(std, engine), file.path(project_dir, "results", paste0("1A_standardized_", engine, ".csv")))
+    write_csv(canonical(std, engine), file.path(RESULTS_DIR, project, paste0("1A_standardized_", engine, ".csv")))
   }
 }

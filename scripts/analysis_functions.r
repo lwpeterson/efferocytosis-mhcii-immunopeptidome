@@ -1,5 +1,5 @@
 # analysis_functions.r -- functions shared by 2A_rank_enrichment.r, 2A_wholeproteome_ORA.r and 2B_meta.r.
-# Defines functions only; nothing runs when it is sourced. Requires PKG_ROOT, tools_dir (config/paths.r).
+# Defines functions only; nothing runs when it is sourced. Requires PKG_ROOT, tools_dir (scripts/settings.r).
 #
 # Statistics used by the analysis scripts
 #   Rank test       one-sided Mann-Whitney U (normal approximation, tie-corrected, 0.5 continuity correction) of member vs non-member
