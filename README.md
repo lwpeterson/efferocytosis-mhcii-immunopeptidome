@@ -38,7 +38,7 @@ Run from the package directory. R 4.6.0 with the packages listed below; step 3 n
 | 7 | `scripts/2B_meta.r` | 2A results | `projects/{apoT,SILAC,SILAM}/results/2B_meta_gene/` |
 | 8 | `scripts/2C_supplementary_tables.r` | 1D files, 2A (`unit_id_rank`, `unit_id_membership`, `term_rank_enrichment`, `term_membership_ora`, `2A_rank_core`), 2B, `term_wholeproteome_ora/`, `supplementary_tables/legends/` | `supplementary_tables/`: `Supplementary_Table1_peptide_cores.xlsx`, `Supplementary_Table2_Figure1.xlsx`, `Supplementary_Table3_EDFigure1.xlsx`, `Supplementary_Table4_Figure2.xlsx` (each with a Legend sheet; per panel a term-statistics sheet followed by the unit sheet; the sheets also as CSV in `csv/`) |
 
-**Percolator inputs (not in this repository):** the Sipros/Percolator tables and `.pin` files read by step 3 (about 660 MB) are too large for GitHub and will be deposited separately; the step 3 results (`0_group_fdr_results/SILAM/` and `sipros_psm_standard.tsv`) are included, so steps 1-2 and 5-8 run without them.
+**Percolator inputs (not in this repository):** the Sipros/Percolator tables and `.pin` files read by step 3 (about 660 MB) are too large for GitHub and will be deposited with the PRIDE/ProteomeXchange submission at publication; the step 3 results (`0_group_fdr_results/SILAM/` and `sipros_psm_standard.tsv`) are included, so steps 1-2 and 5-8 run without them.
 
 Step 3 builds its reference peptide and protein lists from the apoT 1D file (experiments other than LWP10), so apoT must pass through steps 1 and 2 first. Step 1 skips an engine whose input does not exist yet, which is why steps 1 and 2 are repeated in step 4. All scripts overwrite their outputs and are deterministic (no random numbers).
 
@@ -107,7 +107,7 @@ UniProt FASTA files (not included; `FASTA_DIR`): `uniprotkb_mouse_10090_2026_08_
 
 ## Software
 
-R 4.6.0 (the exact versions of the run are in `sessionInfo.txt`); Bioconductor 3.23: AnnotationDbi 1.74.0, org.Mm.eg.db 3.23.0, org.Hs.eg.db 3.23.1, GO.db 3.23.1, Biostrings 2.80.1, BiocGenerics 0.58.1; CRAN: igraph, openxlsx (supplementary workbooks), ggplot2, ggtext, ggrepel (plotting), dplyr 1.2.1, readr 2.2.0, tidyr 1.3.2, purrr 1.2.2, stringr 1.6.0, tibble 3.3.1, tidyverse 2.0.0, stringi 1.8.7. NetMHCIIpan-4.3 (not included). To record the versions of your own run: `writeLines(capture.output(sessionInfo()), "sessionInfo.txt")`. Search engines (not included): PEAKS Studio 10.6 build 20201221 (LWP17: newer version, not recorded); FragPipe 24.0 with MSFragger 4.4.1, Philosopher 5.1.3-RC9, IonQuant 1.11.20, MSBooster 1.4.14 and Percolator 3.7.1; Sipros5 (version inferred as 5.0.1) with Percolator 3.06.5.
+R 4.6.0 (the exact versions of the run are in `sessionInfo.txt`); Bioconductor 3.23: AnnotationDbi 1.74.0, org.Mm.eg.db 3.23.0, org.Hs.eg.db 3.23.1, GO.db 3.23.1, Biostrings 2.80.1, BiocGenerics 0.58.1; CRAN: igraph, openxlsx (supplementary workbooks), ggplot2, ggtext, ggrepel (plotting), dplyr 1.2.1, readr 2.2.0, tidyr 1.3.2, purrr 1.2.2, stringr 1.6.0, tibble 3.3.1, tidyverse 2.0.0, stringi 1.8.7. NetMHCIIpan-4.3 (not included). To record the versions of your own run: `writeLines(capture.output(sessionInfo()), "sessionInfo.txt")`. Search engines (not included): PEAKS Studio 10.6 and 13; FragPipe 24.0 with MSFragger 4.4.1, Philosopher 5.1.3-RC9, IonQuant 1.11.20, MSBooster 1.4.14 and Percolator 3.7.1; Sipros 5.0.1 with Percolator 3.06.5.
 
 ## Figure preparation
 
@@ -131,7 +131,7 @@ R scripts for data processing, statistical analysis, and figure generation were 
 
 ## License and citation
 
-A license and citation file will be added when the work is published.
+Code is released under the MIT license (`LICENSE`) and the data and tables under `LICENSE-DATA`. Please cite this work using `CITATION.cff` (Zenodo DOI 10.5281/zenodo.24707640, all versions).
 
 ## Reproducibility
 
