@@ -11,7 +11,7 @@ date-released: '2026-12-11'
 doi: 10.5281/zenodo.24707640
 license: MIT
 message: If you use this software, please cite it using the metadata from this file.
-repository-code: https://github.com/lwpeterson/efferocytosis-mhcii-immunopeptidome/tree/v1.0.1-submission
-title: 'lwpeterson/efferocytosis-mhcii-immunopeptidome: efferocytosis-mhcii-immunopeptidome_v1.0.1-submission'
+repository-code: https://github.com/lwpeterson/efferocytosis-mhcii-immunopeptidome/tree/v1.1.0-submission
+title: 'lwpeterson/efferocytosis-mhcii-immunopeptidome: efferocytosis-mhcii-immunopeptidome_v1.1.0-submission'
 type: software
-version: v1.0.1-submission
+version: v1.1.0-submission
