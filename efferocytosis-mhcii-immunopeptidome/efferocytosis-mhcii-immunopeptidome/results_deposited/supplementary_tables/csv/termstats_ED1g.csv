@@ -1,0 +1,20 @@
+ID,Description,n_units,n_member_units,n_evidence,n_evidence_ctrl,auc,signed_log2FE,pvalue,qvalue,significant
+"nucleoplasm, nucleus","nucleoplasm, nucleus (HCM localization roll-up; 8 baits)",720,85,84,37,0.7111996294580825,1.3001819792505744,1.2269981849825779e-10,5.766891469418117e-9,TRUE
+"nuclear body, nucleoplasm, nucleus","nuclear body, nucleoplasm, nucleus (HCM localization roll-up; 4 baits)",720,48,47,13,0.7452876984126984,1.5489288092803526,6.618164675474782e-9,1.555268698736574e-7,TRUE
+"chromatin, nucleus","chromatin, nucleus (HCM localization roll-up; 4 baits)",720,46,45,13,0.7262611275964391,1.4076880435432986,1.3782222221260994e-7,2.159214814664222e-6,TRUE
+nucleolus,nucleolus (HCM localization roll-up; 8 baits),720,83,76,44,0.6659227175578294,0.9951728762399946,4.2903512859435025e-7,5.041162760983616e-6,TRUE
+"cytoplasm, nucleolus","cytoplasm, nucleolus (HCM localization roll-up; 5 baits)",720,74,71,37,0.6532298552422391,0.9136110345960574,7.736609648136961e-6,7.272413069248743e-5,TRUE
+"nucleolus, nucleoplasm, nucleus","nucleolus, nucleoplasm, nucleus (HCM localization roll-up; 1 bait)",720,20,20,6,0.7644285714285715,1.6982171301638955,2.7200642815658945e-5,2.1307170205599505e-4,TRUE
+"nuclear body, nucleus","nuclear body, nucleus (HCM localization roll-up; 1 bait)",720,34,33,19,0.6960212656491168,1.1951609860487682,5.629697544675524e-5,3.7799397799964234e-4,TRUE
+mitochondrial matrix,mitochondrial matrix (HCM localization roll-up; 5 baits),720,44,42,31,0.6618477676169984,0.9688265411607916,1.5869424981613235e-4,9.323287176697776e-4,TRUE
+"nuclear pore, nucleoplasm","nuclear pore, nucleoplasm (HCM localization roll-up; 1 bait)",720,20,20,8,0.6855,1.1240966488999369,0.00231978472529986,0.01211443134323263,FALSE
+"nucleolus, nucleus","nucleolus, nucleus (HCM localization roll-up; 1 bait)",720,17,17,3,0.6857166764287508,1.125546886333047,0.0044138678499628,0.02074517889482519,FALSE
+cytoplasm,cytoplasm (HCM localization roll-up; 1 bait),720,19,18,10,0.635633305803739,0.8028036285542222,0.02175119475174745,0.09293692303019369,FALSE
+nuclear lamina,nuclear lamina (HCM localization roll-up; 2 baits),720,34,32,26,0.5928228434230836,0.5419444148098624,0.03374229198682978,0.13215731028174998,FALSE
+mitochondrion,mitochondrion (HCM localization roll-up; 1 bait),720,45,42,40,0.5583539094650206,0.3382891153026782,0.0948137231897194,0.3427880761474471,FALSE
+"cytoplasm, nucleoplasm, nucleus","cytoplasm, nucleoplasm, nucleus (HCM localization roll-up; 1 bait)",720,14,13,12,0.5940914609469851,0.5495303622310324,0.11387731591574468,0.3823024177171429,FALSE
+mitochondrial inner membrane,mitochondrial inner membrane (HCM localization roll-up; 4 baits),720,32,27,28,0.5589571220930233,0.34181869689445377,0.12963141341377366,0.39661528733764106,FALSE
+nuclear pore,nuclear pore (HCM localization roll-up; 2 baits),720,48,45,33,0.5476190476190477,0.2756344426134276,0.13501797015749484,0.39661528733764106,FALSE
+microtubule cytoskeleton,microtubule cytoskeleton (HCM localization roll-up; 13 baits),720,47,46,39,0.5429483734311277,0.24845788997491805,0.16229528604601473,0.4486987320095701,FALSE
+centrosome,centrosome (HCM localization roll-up; 10 baits),720,26,24,19,0.5094768344047883,0.05469527822972791,0.43496402826446784,0.9999869909441732,FALSE
+intermediate filament,intermediate filament (HCM localization roll-up; 7 baits),720,40,37,30,0.5063235294117647,0.03649364387236551,0.44664051749693584,0.9999869909441732,FALSE

@@ -1,0 +1,17 @@
+# === SECTION: inputs ===								
+file	engine	quant_column	experiment	condition	bioreplicate			
+../../0_search_results/SILAC/peaks/LWP01/peaks_LWP01_mouse_human_peptide.csv	peaks	Area BMDCs	LWP01	BMDC	1			
+../../0_search_results/SILAC/peaks/LWP01/peaks_LWP01_mouse_human_peptide.csv	peaks	Area BMDCs + heavy Jurkat	LWP01	apoJH	1			
+../../0_search_results/SILAC/fragpipe_SILAC_20261119_combined_modified_peptide.tsv	fragpipe	LWP01_BMDC_1 Intensity	LWP01	BMDC	1			
+../../0_search_results/SILAC/fragpipe_SILAC_20261119_combined_modified_peptide.tsv	fragpipe	LWP01_apoJurkat_H_1 Intensity	LWP01	apoJH	1			
+../../0_search_results/SILAC/peaks/LWP05/peaks_LWP05_v2_BMDC_mouse.csv	peaks	Area BMDC 2	LWP05	BMDC	1			
+../../0_search_results/SILAC/peaks/LWP05/peaks_LWP05_mouse_human_peptide.csv	peaks	Area BMDC + heavy SILAC labeled Jurkat	LWP05	apoJH	1			
+../../0_search_results/SILAC/fragpipe_SILAC_20261119_combined_modified_peptide.tsv	fragpipe	LWP05_BMDC_2 Intensity	LWP05	BMDC	1			
+../../0_search_results/SILAC/fragpipe_SILAC_20261119_combined_modified_peptide.tsv	fragpipe	LWP05_apoJurkat_H_1 Intensity	LWP05	apoJH	1			
+								
+# === SECTION: comparisons ===								
+contrast_name	experiments	treatment	control	numerator	denominator	space	maps	tests
+total	all	apoJH	BMDC	all:any_species	same	mouse	"go_slim_cc, go_slim_mf"	"rank, membership"
+endogenous	all	apoJH	BMDC	L:mouse_all; all:mouse_only	same	mouse	"go_slim_cc, go_slim_mf"	"rank, membership"
+exogenous_vs_BMDC	all	apoJH	BMDC	H:human_all; all:human_only	control: all:any_species	mouse	"go_slim_cc, go_slim_mf"	"rank, membership"
+exogenous_vs_endogenous	all	apoJH	BMDC	H:human_all; all:human_only	treatment: L:mouse_all; all:mouse_only	mouse	"go_slim_cc, go_slim_mf"	"rank, membership"
