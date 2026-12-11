@@ -19,7 +19,9 @@ check_dependencies <- function(install = FALSE) {
   if (length(miss_cran)) utils::install.packages(miss_cran)
   if (length(miss_bioc)) {
     if (!requireNamespace("BiocManager", quietly = TRUE)) utils::install.packages("BiocManager")
-    BiocManager::install(miss_bioc, version = BIOC_VERSION, update = FALSE, ask = FALSE)
+    # installed from the repositories of release BIOC_VERSION directly: BiocManager::install(version=) refuses to mix releases (it asks to
+    # downgrade the installed packages first), which would also touch unrelated packages
+    utils::install.packages(miss_bioc, repos = BiocManager::repositories(version = BIOC_VERSION))
   }
   still <- c(need(CRAN_PACKAGES), need(BIOC_PACKAGES))
   if (length(still)) stop("Could not install: ", paste(still, collapse = ", "), call. = FALSE)
