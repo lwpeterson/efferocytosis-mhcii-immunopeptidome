@@ -9,8 +9,7 @@ authors:
 cff-version: 1.2.0
 date-released: '2026-12-11'
 doi: 10.5281/zenodo.24707640
-license:
-- mit
+license: MIT
 message: If you use this software, please cite it using the metadata from this file.
 repository-code: https://github.com/lwpeterson/efferocytosis-mhcii-immunopeptidome/tree/v1.0.1-submission
 title: 'lwpeterson/efferocytosis-mhcii-immunopeptidome: efferocytosis-mhcii-immunopeptidome_v1.0.1-submission'
